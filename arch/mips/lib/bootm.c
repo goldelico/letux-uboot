@@ -49,12 +49,21 @@ static void linux_env_set(char *env_name, char *env_val);
 
 int arch_fixup_memory_node(void *blob)
 {
-	u64 start[1] = { 0x0} ;
-	u64 size[1] = { (ulong) gd->ram_size };
+	u64 start[2] = { 0x0, 0x30000000 };
+	u64 size[2] = { (ulong) gd->ram_size, 0 };
+	int banks = 1;
+
+#ifdef CONFIG_X2600
+	if (gd->ram_size > 0x10000000) {
+		size[0] = 0x10000000;
+		size[1] = gd->ram_size - size[0];
+		banks = 2;
+	}
+#endif
 
 printf("%s\n", __func__);
 
-	return fdt_fixup_memory_banks(blob, start, size, sizeof(size)/sizeof(size[0]));
+	return fdt_fixup_memory_banks(blob, start, size, banks);
 }
 #endif
 
